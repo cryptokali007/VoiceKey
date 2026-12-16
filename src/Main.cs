@@ -259,15 +259,29 @@ namespace VoiceKey {
                 if(c.Written==0) { File.Delete(c.Path); throw new IOException("The input returned no audio. Try another microphone."); }
                 if(!dict) { lastTake=c.Path; audioStatus.Text="Saved "+Path.GetFileName(lastTake)+(!c.HasSignal?"  ·  input was silent":(c.Clipped?"  ·  clipping detected":"")); }
                 else {
-                    if(File.Exists(latest)) File.Replace(c.Path,latest,null); else File.Move(c.Path,latest);
-                    if(!c.HasSignal) { eligible=false; dictStatus.Text="Mic delivered silence. Select another input and try again."; }
-                    else if(!closeRequested) await Decode();
+                    if(!KeepDictation(c.Path,latest,c.HasSignal)) {
+                        eligible=false;
+                        dictStatus.Text=File.Exists(latest)
+                            ? "Mic delivered silence. Previous dictation kept for retry."
+                            : "Mic delivered silence. Select another input and try again.";
+                    } else if(!closeRequested) await Decode();
                 }
             } catch(Exception ex) {
                 eligible=false;
                 if(dict) dictStatus.Text="Dictation stopped."; else audioStatus.Text="Recording stopped.";
                 Error(ex.Message+"\n\nRecording location: "+c.Path);
             } finally { if(!IsDisposed) RefreshControls(); }
+        }
+        // The capture has already stopped and its WAV header is complete. A
+        // silent take must never replace the only copy available for Retry.
+        internal static bool KeepDictation(string candidate,string previous,bool hasSignal) {
+            if(!hasSignal) {
+                File.Delete(candidate);
+                return false;
+            }
+            if(File.Exists(previous)) File.Replace(candidate,previous,null);
+            else File.Move(candidate,previous);
+            return true;
         }
         bool CopyText() {
             if(string.IsNullOrWhiteSpace(transcript.Text)) return false;
