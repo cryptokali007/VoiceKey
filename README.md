@@ -1,5 +1,7 @@
 # VoiceKey for Windows
 
+[![Windows build and speech checks](https://github.com/cryptokali007/VoiceKey/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/cryptokali007/VoiceKey/actions/workflows/release.yml) · [Report a bug](https://github.com/cryptokali007/VoiceKey/issues/new) · [Release history](https://github.com/cryptokali007/VoiceKey/releases)
+
 Record a clean vocal take for Suno or hold a key to dictate into a Windows text box. VoiceKey uses OpenAI Whisper models locally through whisper.cpp.
 
 **[Download VoiceKey for Windows x64](https://github.com/cryptokali007/VoiceKey/releases/latest/download/VoiceKey-Windows-x64.zip)** · [Release notes and checksum](https://github.com/cryptokali007/VoiceKey/releases/latest)
@@ -41,7 +43,7 @@ All six are multilingual. The language menu supports English, Spanish and automa
 ## Local files
 
 - Vocal takes are kept in **Music / VoiceKey** until you remove them.
-- Dictation keeps one completed clip at **%LOCALAPPDATA%/VoiceKey/last-dictation.wav** for retry. Each new dictation replaces it. The transcript remains in the app and Windows clipboard. Clipboard history and sync follow your Windows settings.
+- Dictation keeps the latest clip with a nonzero audio signal at **%LOCALAPPDATA%/VoiceKey/last-dictation.wav** for retry. An all-zero input is discarded and leaves the previous clip intact. Background noise counts as signal. The transcript remains in the app and Windows clipboard. Clipboard history and sync follow your Windows settings.
 - Downloaded models, the runtime and preferences live under **%LOCALAPPDATA%/VoiceKey**. Downloads use GitHub and Hugging Face. Audio and transcripts stay local to VoiceKey.
 - To remove the app, close it and delete **%LOCALAPPDATA%/Programs/VoiceKey** and the VoiceKey shortcut in the Start menu. Remove the separate data folder to clear cached models and the last dictation. Vocal recordings are stored separately.
 
@@ -50,6 +52,19 @@ All six are multilingual. The language menu supports English, Spanish and automa
 Download the [source ZIP](https://github.com/cryptokali007/VoiceKey/archive/refs/heads/main.zip), extract it and run **build.cmd** on Windows x64. The executable is written to **dist/VoiceKey.exe**. **Install.cmd** can also build directly from the extracted source. Building uses the Windows .NET Framework compiler and needs no NuGet downloads.
 
 The release workflow builds on a Windows runner, validates the WAV writer and peak meter, opens the form, installs the Tiny model and runs a known speech clip through the actual transcription engine. Test a physical microphone and your destination app on the target machine.
+
+## Maintenance and contributions
+
+[WiseDegen](https://github.com/cryptokali007) maintains VoiceKey. For a reproducible bug, include your Windows build, VoiceKey version, selected model and input format, and what happened. Test with a synthetic clip or a short neutral phrase. Leave private recordings, transcripts and local user paths out of public issues.
+
+For a code change, open a focused pull request with a regression check. Run `build.cmd`, then use PowerShell to run the offline checks from the project root.
+
+```powershell
+$p = Start-Process .\dist\VoiceKey.exe -ArgumentList '--self-test' -Wait -PassThru -NoNewWindow
+if ($p.ExitCode -ne 0) { throw "VoiceKey checks failed ($($p.ExitCode))" }
+```
+
+The offline checks write test clips under a temporary folder. The release runner additionally exercises live desktop input and a known speech sample with Whisper. Physical microphone behavior still needs a Windows device.
 
 ## License and upstream projects
 

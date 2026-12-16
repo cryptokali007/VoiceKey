@@ -41,6 +41,23 @@ namespace VoiceKey {
             }
             Require(window.Handle==registeredWindow,"mode changes must preserve registered keyboard shortcuts");
         }
+        static void CheckDictationRetry(string dir) {
+            string previous=Path.Combine(dir,"last-dictation.wav");
+            string candidate=Path.Combine(dir,"dict-test.wav");
+            byte[] silence={0,0,0,0}, first={0,1,0,2}, second={0,3,0,4};
+            File.WriteAllBytes(candidate,silence);
+            Require(!MainWindow.KeepDictation(candidate,previous,false) &&
+                !File.Exists(previous) && !File.Exists(candidate),"first silent input leaves no retry or temporary file");
+            File.WriteAllBytes(candidate,first);
+            Require(MainWindow.KeepDictation(candidate,previous,true) &&
+                File.ReadAllBytes(previous).SequenceEqual(first) && !File.Exists(candidate),"first audible dictation");
+            File.WriteAllBytes(candidate,silence);
+            Require(!MainWindow.KeepDictation(candidate,previous,false) &&
+                File.ReadAllBytes(previous).SequenceEqual(first) && !File.Exists(candidate),"silence preserves previous dictation");
+            File.WriteAllBytes(candidate,second);
+            Require(MainWindow.KeepDictation(candidate,previous,true) &&
+                File.ReadAllBytes(previous).SequenceEqual(second) && !File.Exists(candidate),"next audible take replaces retry");
+        }
         internal static int Run(string[] args) {
             string dir=Path.Combine(Path.GetTempPath(),"VoiceKey-test-"+Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
             try {
@@ -59,6 +76,7 @@ namespace VoiceKey {
                 var t=new Desktop.Target {Window=new IntPtr(2), Focus=new IntPtr(3),Thread=4};
                 Require(t.Matches(t) && !t.Matches(new Desktop.Target()) && !new Desktop.Target().Matches(new Desktop.Target()),"focus guard");
                 Require(Model.Choices.Select(m=>m.Id).Distinct().Count()==6,"six distinct Whisper models");
+                CheckDictationRetry(dir);
                 ShortcutChecks.Run();
                 Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
                 using(var window=new MainWindow()) {

@@ -1,9 +1,7 @@
-## Floating dictation
+## Keep the last dictation when the microphone is silent
 
-Click your destination text field, hold **Hold to dictate** with the mouse, speak, and release. VoiceKey keeps the caret in your app and pastes the text when local transcription finishes.
+A completely silent push-to-talk recording used to overwrite the clip for **Retry last dictation**. VoiceKey now discards the all-zero recording, keeps the previous clip byte for byte, and reports when it is available to retry. If the first recording is silent, Retry stays disabled. The next recording with a signal replaces the clip normally.
 
-- **Dictation widget** opens a small always-on-top window. **Full app** brings back the WAV recorder, model settings, and transcript editor.
-- **Set shortcut** lets you choose a key or a key combination. New installations start with semicolon on a US keyboard. Tap it to type punctuation, or hold it to dictate. Existing installations keep their saved shortcut.
-- If you change windows during transcription, the words are available on the clipboard.
+The check uses the incoming PCM samples. Background noise can still count as signal. Manual vocal WAV recording is unchanged.
 
-Download **VoiceKey-Windows-x64.zip**, extract it, close any running copy of VoiceKey, and double-click **Install.cmd**. Existing models, recordings, and preferences stay on your PC. For portable use, run **VoiceKey.exe** from the extracted folder.
+Extract **VoiceKey-Windows-x64.zip**, close the running copy and double-click **Install.cmd**, or run **VoiceKey.exe** directly. Existing models and preferences stay in place. Use **SHA256SUMS.txt** to check the download.
