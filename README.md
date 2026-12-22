@@ -40,6 +40,19 @@ Leave **Paste into the active app** checked for automatic paste. If you change w
 
 All six are multilingual. The language menu supports English, Spanish and automatic detection. Model speed and accuracy depend on the hardware, recording and language. The distributed runtime uses the CPU. Large v3 can take appreciably longer on a laptop. To compare models on the same words, switch models, download if needed, then click **Retry last dictation**. A retry copies the result and leaves the original recording intact.
 
+## Choose a recording workflow
+
+| Goal | Start with | What to expect |
+| --- | --- | --- |
+| Record a vocal for Suno | **Suno vocal**, then **Record WAV** | A timestamped mono WAV in Music / VoiceKey. Recording works before a model is downloaded. |
+| Dictate a short message | **Base Q5**, then the floating widget or keyboard shortcut | A local transcript after releasing the hold control. Keep the destination field focused for automatic paste. |
+| Compare transcription quality | Download another model and select **Retry last dictation** | A new transcript from the saved clip. Compare the text before choosing a model for regular use. |
+
+For a first dictation check, use a short neutral sentence in a plain text
+editor. If automatic paste cannot reach the field, use **Ctrl+V** after
+VoiceKey has copied the transcript. Model downloads require a connection.
+Recording and transcription run locally after the necessary files are present.
+
 ## Local files
 
 - Vocal takes are kept in **Music / VoiceKey** until you remove them.
@@ -55,7 +68,7 @@ The release workflow builds on a Windows runner, validates the WAV writer and pe
 
 ## Maintenance and contributions
 
-[WiseDegen](https://github.com/cryptokali007) maintains VoiceKey. For a reproducible bug, include your Windows build, VoiceKey version, selected model and input format, and what happened. Test with a synthetic clip or a short neutral phrase. Leave private recordings, transcripts and local user paths out of public issues.
+VoiceKey was created and is maintained by [WiseDegen](https://github.com/cryptokali007). For a reproducible bug, include your Windows build, VoiceKey version, selected model and input format, and what happened. Test with a synthetic clip or a short neutral phrase. Leave private recordings, transcripts and local user paths out of public issues.
 
 For a code change, open a focused pull request with a regression check. Run `build.cmd`, then use PowerShell to run the offline checks from the project root.
 
